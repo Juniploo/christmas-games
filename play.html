@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0b1630">
+<title>Join the Christmas Games</title>
+<style>
+:root{--red:#e63946;--gold:#ffd166;--green:#2fbf8f;--me:#ff5a6a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:radial-gradient(ellipse at top,#1d3366,#0b1630 60%,#050a18);color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation;overscroll-behavior:none}
+#top{position:fixed;top:0;left:0;right:0;height:56px;display:flex;align-items:center;gap:10px;padding:0 16px;font-weight:800;font-size:20px;background:rgba(0,0,0,.3);border-bottom:4px solid var(--me);z-index:3}
+#top .pts{margin-left:auto;color:var(--gold)}
+#top .dot{width:12px;height:12px;border-radius:50%;background:#888}#top .dot.on{background:#3ef0a0;box-shadow:0 0 8px #3ef0a0}
+#app{position:absolute;top:56px;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;text-align:center}
+#app.full{padding:0}
+h1{font-size:32px;margin:.2em 0}h2{font-size:28px;margin:.2em 0}
+p{font-size:18px;opacity:.9;margin:.4em 0}
+.big{font-size:84px;line-height:1.1}
+input{font:inherit;font-size:22px;padding:14px 16px;border-radius:16px;border:3px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;outline:none;width:100%;max-width:340px;text-align:center}
+input:focus{border-color:var(--gold)}
+.btn{font:inherit;font-weight:900;font-size:24px;padding:16px 34px;border-radius:999px;border:3px solid var(--gold);background:linear-gradient(#ef3b4b,#b5121b);color:#fff;box-shadow:0 6px 0 #6a040f;margin-top:16px;min-width:220px}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #6a040f}
+.btn.green{background:linear-gradient(#36d39d,#16865f);box-shadow:0 6px 0 #0b4d36}
+.avs{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:14px 0;max-width:360px;width:100%}
+.avs button{font-size:30px;aspect-ratio:1;border-radius:14px;border:3px solid transparent;background:rgba(255,255,255,.1)}
+.avs button.on{border-color:var(--gold);background:rgba(255,209,102,.25)}
+.err{color:#ff9b9b;font-weight:700;min-height:1.4em}
+.hit{width:min(78vw,52vh);aspect-ratio:1;border-radius:50%;border:8px solid var(--gold);background:radial-gradient(circle at 35% 30%,#ff6b77,#b5121b 70%);color:#fff;font:inherit;font-weight:900;font-size:min(14vw,9vh);box-shadow:0 12px 0 #6a040f,0 20px 50px rgba(0,0,0,.5);display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none}
+.hit span{font-size:.9em;line-height:1}
+.hit.down{transform:translateY(8px) scale(.97);box-shadow:0 4px 0 #6a040f}
+.drag{position:absolute;inset:0;touch-action:none;background:linear-gradient(90deg,rgba(255,255,255,.03),rgba(255,255,255,.1),rgba(255,255,255,.03))}
+.drag .knob{position:absolute;top:50%;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;background:#c1121f;border:6px solid var(--gold);display:grid;place-items:center;font-size:56px;box-shadow:0 10px 30px rgba(0,0,0,.5);pointer-events:none}
+.drag .lab{position:absolute;top:18px;left:0;right:0;font-size:22px;font-weight:800;opacity:.85;pointer-events:none}
+.drag .arr{position:absolute;bottom:24px;left:24px;right:24px;font-size:40px;opacity:.5;pointer-events:none;display:flex;justify-content:space-between}
+.mem{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:min(94vw,64vh)}
+.mem button{aspect-ratio:1;border-radius:14px;border:3px solid var(--gold);background:linear-gradient(145deg,#d62828,#7a0010);font-size:min(10vw,6.5vh);color:#fff;padding:0}
+.mem button.up{background:#fff}
+.opts{display:grid;grid-template-columns:1fr;gap:12px;width:100%;max-width:520px}
+.opt{font:inherit;font-size:22px;font-weight:800;padding:18px 16px;border-radius:18px;border:4px solid transparent;color:#fff;text-align:left;display:flex;gap:14px;align-items:center;min-height:70px}
+.opt b{font-size:30px;width:44px;height:44px;flex:none;border-radius:12px;background:rgba(0,0,0,.25);display:grid;place-items:center}
+.o0{background:#d62839}.o1{background:#1d7fd6}.o2{background:#d69a00}.o3{background:#159a6a}
+.opt.picked{border-color:#fff;transform:scale(1.03)}.opts.locked .opt:not(.picked){opacity:.35}
+@keyframes pop{from{transform:scale(.3)}to{transform:scale(1)}}.pop{animation:pop .3s}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="top"><span class="dot" id="dot"></span><span id="me">🎄 Christmas Games</span><span class="pts" id="pts"></span></div>
+<div id="app"><h1>🎄 Loading…</h1></div>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const AV=['🎅','🦌','⛄','🧝','🎄','🍪','🐧','🤶','🔔','🧦','🐻‍❄️','🌟'];
+const Q=new URLSearchParams(location.search);
+function peerOpts(){const ps=Q.get('ps');if(!ps)return{debug:1};const[h,p]=ps.split(':');return{host:h,port:+p,path:'/',secure:false,debug:1}}
+let code=(Q.get('r')||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4),name=store.get('xmasName')||'',av=store.get('xmasAv')||AV[0];
+let dev=store.get('xmasDev');if(!dev){dev=Math.random().toString(36).slice(2);store.set('xmasDev',dev)}
+let peer=null,conn=null,joined=false,wantJoin=false,last=null,retryT;
+const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+let wake=null;async function keepAwake(){try{if(navigator.wakeLock&&!wake){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>wake=null)}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible'){keepAwake();if(wantJoin&&(!conn||!conn.open))connect()}});
+const send=o=>{if(conn&&conn.open){try{conn.send(o)}catch(e){}}};
+const input=o=>send({t:'in',...o});
+function setDot(on){$('#dot').classList.toggle('on',on)}
+
+function form(err=''){
+ $('#app').className='';
+ app.innerHTML=`<div class="big">🎄</div><h1>Join the games!</h1>
+ ${code?'':`<input id="cd" placeholder="Room code (on the TV)" maxlength="4" autocapitalize="characters" style="margin-bottom:12px;letter-spacing:.2em">`}
+ <input id="nm" placeholder="Your name" maxlength="16" value="${esc(name)}" autocomplete="off">
+ <p style="margin-top:14px">Pick your character:</p><div class="avs">${AV.map(a=>`<button class="${a==av?'on':''}" data-a="${a}">${a}</button>`).join('')}</div>
+ <p class="err" id="er">${esc(err)}</p><button class="btn green" id="go">Join ▶</button>`;
+ document.querySelectorAll('.avs button').forEach(b=>b.onclick=()=>{av=b.dataset.a;document.querySelectorAll('.avs button').forEach(x=>x.classList.toggle('on',x===b))});
+ $('#go').onclick=()=>{const n=$('#nm').value.trim();const c=$('#cd')?$('#cd').value.toUpperCase().replace(/[^A-Z]/g,''):code;
+  if(c.length!=4){$('#er').textContent='Type the 4-letter code from the TV';return}
+  if(!n){$('#er').textContent='Type your name first';return}
+  code=c;name=n;store.set('xmasName',n);store.set('xmasAv',av);wantJoin=true;keepAwake();connect()};
+}
+function status(msg,sub=''){$('#app').className='';app.innerHTML=`<div class="big">⏳</div><h2>${esc(msg)}</h2><p>${esc(sub)}</p>`}
+function connect(){
+ clearTimeout(retryT);status('Connecting…','Room '+code);
+ if(typeof Peer=='undefined'){status('Could not load the game','Check your internet and refresh');return}
+ const go=()=>{try{conn&&conn.close()}catch(e){}
+  conn=peer.connect('rfxmas-'+code.toLowerCase(),{reliable:true});
+  conn.on('open',()=>{setDot(true);send({t:'join',name,av,dev})});
+  conn.on('data',onMsg);
+  conn.on('close',()=>{setDot(false);if(wantJoin){status('Lost connection…','Reconnecting');retryT=setTimeout(connect,2000)}});
+ };
+ if(peer&&!peer.destroyed&&peer.open){go();return}
+ try{peer&&peer.destroy()}catch(e){}
+ peer=new Peer(peerOpts());
+ peer.on('open',go);
+ peer.on('error',e=>{setDot(false);if(e.type=='peer-unavailable'){wantJoin=false;form('Room '+code+' not found. Check the code on the TV!');if(!Q.get('r'))code=''}
+  else if(wantJoin){status('Connection problem…','Trying again');retryT=setTimeout(connect,3000)}});
+}
+function onMsg(d){if(!d||typeof d!='object')return;
+ if(d.t=='err'){wantJoin=false;try{conn.close()}catch(e){};form(d.msg);return}
+ if(d.t=='hi'){joined=true;name=d.name;av=d.av;document.documentElement.style.setProperty('--me',d.color);$('#me').textContent=d.av+' '+d.name;return}
+ if(d.t=='buzz'){vib(d.p);return}
+ if(d.t=='screen'){if(typeof d.pts=='number')$('#pts').textContent='⭐ '+d.pts;render(d)}
+}
+function render(d){last=d;const s=d.s;$('#app').className=s=='drag'?'full':'';
+ if(s=='wait'){app.innerHTML=`<div class="big pop">${d.party?'🏆':'📺'}</div><h1>${esc(d.msg||'')}</h1><p>${esc(d.sub||'')}</p>`;if(d.party)vib([100,50,100,50,300])}
+ else if(s=='start'){vib(80);app.innerHTML=`<h1 class="pop">${esc(d.msg)}</h1><p style="font-size:22px;color:var(--gold);font-weight:800">${esc(d.sub)}</p><p>${esc(d.tip||'')}</p><button class="btn green" id="b" style="font-size:30px;padding:22px 40px">START ▶</button>`;$('#b').onclick=()=>{vib(30);input({a:'start'})}}
+ else if(s=='next'){app.innerHTML=`<div class="big pop">🎉</div><h1>${esc(d.msg)}</h1><button class="btn" id="b">${esc(d.btn)}</button>`;$('#b').onclick=()=>input({a:'next'})}
+ else if(s=='tap'){app.innerHTML=`<p style="font-size:20px">${esc(d.msg||'')}</p><button class="hit" id="b"><span>${d.emoji||''}</span>${esc(d.label)}</button>`;const b=$('#b');
+  b.addEventListener('pointerdown',e=>{e.preventDefault();input({a:'tap'});vib(15);b.classList.add('down')});
+  ['pointerup','pointercancel','pointerleave'].forEach(t=>b.addEventListener(t,()=>b.classList.remove('down')))}
+ else if(s=='drag'){app.innerHTML=`<div class="drag" id="dg"><div class="lab">${esc(d.msg||'')}</div><div class="arr"><span>◀</span><span>▶</span></div><div class="knob" id="kn">🎅</div></div>`;
+  const dg=$('#dg'),kn=$('#kn');let lastSend=0,pend=null;kn.style.left='50%';
+  const mv=e=>{e.preventDefault();const r=dg.getBoundingClientRect();const v=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));kn.style.left=v*100+'%';const n=performance.now();if(n-lastSend>30){lastSend=n;input({a:'x',v})}else{clearTimeout(pend);pend=setTimeout(()=>input({a:'x',v}),35)}};
+  dg.addEventListener('pointerdown',e=>{dg.setPointerCapture(e.pointerId);mv(e)});dg.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType=='touch')mv(e)})}
+ else if(s=='mem'){app.innerHTML=`<p style="font-size:20px;font-weight:800">Find the pairs! ⛄</p><div class="mem">${d.cards.map((c,i)=>`<button class="${c?'up':''}" data-i="${i}">${c||'❄️'}</button>`).join('')}</div>`;
+  document.querySelectorAll('.mem button').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();if(b.classList.contains('up'))return;vib(10);input({a:'card',i:+b.dataset.i})}))}
+ else if(s=='quiz'){const lk=d.picked!=null;app.innerHTML=`<p style="color:var(--gold);font-weight:800">❓ Question ${d.n} / ${d.of}</p><p>${lk?'Answer locked in! 🔒 Look at the TV':'Read the question on the TV and tap your answer'}</p>
+  <div class="opts ${lk?'locked':''}">${d.opts.map((o,k)=>`<button class="opt o${k} ${d.picked===k?'picked':''}" data-k="${k}"><b>${'ABCD'[k]}</b>${esc(o)}</button>`).join('')}</div>`;
+  if(!lk)document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{vib(25);input({a:'ans',k:+b.dataset.k});document.querySelector('.opts').classList.add('locked');b.classList.add('picked')})}
+ else if(s=='qres'){vib(d.ok?[40,40,40]:200);app.innerHTML=`<div class="big pop">${d.ok?'✅':d.none?'⏰':'❌'}</div><h1>${d.ok?(d.fast?'Correct — and fastest! ⚡':'Correct!'):d.none?'Too slow!':'Wrong!'}</h1><p>Answer: <b>${esc(d.answer)}</b></p>`}
+}
+if(code&&name&&Q.get('auto')=='1'){wantJoin=true;connect()}else form();
+}
+</script>
+</body>
+</html>
